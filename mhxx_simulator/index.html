@@ -1,0 +1,2747 @@
+<!doctype html>
+<html lang="ja">
+
+<head>
+	<link rel="shortcut icon" href="img/favicon.ico">
+	<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+	<link rel="icon" type="image/png" href="img/android-chrome-192x192.png">
+
+	<meta charset="UTF-8">
+	<title>MHXX武器ランキング</title>
+	<meta name="description" content="MHXX Weapon Ranking">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+
+	<style>
+		:root {
+			--weight: 600;
+
+			--text: #333;
+			--text-link: #1558d6;
+			--text-link-active: #0f3f99;
+			--background: #fff;
+			--border: #ccc;
+			--shadow: rgba(63, 63, 63, 0.2);
+		}
+
+		@media (prefers-color-scheme: dark) {
+			:root {
+				--text: #ccc;
+				--text-link: #8ab4f8;
+				--text-link-active: #6382b3;
+				--background: #111;
+				--border: #444;
+				--shadow: rgba(192, 192, 192, 0.2);
+			}
+
+		}
+
+		* {
+			padding: 0;
+			margin: 0;
+
+			touch-action: manipulation;
+			-webkit-user-select: none;
+			-moz-user-select: none;
+			-ms-user-select: none;
+			user-select: none;
+		}
+
+		body {
+			color: var(--text);
+
+			font-family: system-ui;
+			line-height: 1.5;
+			overflow: hidden;
+		}
+
+		table {
+			border-collapse: collapse;
+			text-align: center;
+			width: 100%;
+		}
+
+		th {
+			font-weight: normal;
+		}
+
+		a {
+			color: var(--text-link);
+			font-weight: var(--weight);
+		}
+
+		select {
+			margin: 2px;
+
+			color: var(--text);
+			background: var(--background);
+			border-color: var(--border);
+			font-size: 0.9em;
+			font-weight: var(--weight);
+		}
+
+		#loading {
+			display: none;
+			position: fixed;
+			top: 50%;
+			left: 50%;
+			width: 4em;
+			height: 4em;
+			margin-top: -2em;
+			margin-left: -2em;
+			border-radius: 50%;
+			border: 0.25em solid var(--border);
+			border-top-color: var(--text);
+			animation: spinner 1.0s linear infinite;
+
+			z-index: 999;
+		}
+
+		@keyframes spinner {
+			to {
+				transform: rotate(360deg);
+			}
+		}
+
+		#result {
+			position: absolute;
+			z-index: 2;
+
+			background-color: var(--background);
+			box-shadow: 0 0 6px var(--shadow);
+			overflow-x: hidden;
+			overflow-y: auto;
+
+			padding: 5px;
+			font-size: 0.8em;
+			box-sizing: border-box;
+		}
+
+		#result td {
+			padding: 5px;
+			border-bottom: 1px solid var(--border);
+		}
+
+		#bound {
+			position: absolute;
+			height: 50px;
+
+			display: flex;
+			justify-content: center;
+			align-items: center;
+
+			background-color: var(--background);
+			box-shadow: 0 0 6px var(--shadow);
+			color: var(--text-link);
+			font-size: 32px;
+			font-weight: var(--weight);
+		}
+
+		#settings {
+			position: absolute;
+			padding: 10px;
+			box-sizing: border-box;
+
+			display: flex;
+			flex-direction: column;
+			align-items: start;
+			row-gap: 0.2em;
+
+			background-color: var(--background);
+			overflow-x: hidden;
+			overflow-y: auto;
+		}
+
+		#candoit {
+			position: absolute;
+			height: 50px;
+			width: 200px;
+			z-index: 1;
+
+			display: flex;
+			justify-content: center;
+			align-items: center;
+
+			-webkit-tap-highlight-color: transparent;
+			background-color: var(--background);
+			border-radius: 10px;
+			box-shadow: 0px 5px 12px var(--shadow);
+			font-family: "Times New Roman", Times, serif;
+			font-size: 30px;
+			transition: 0.05s;
+		}
+
+		#candoit:active {
+			box-shadow: 0 1px 4px var(--shadow);
+			transform: translateY(3px);
+		}
+
+		.hide {
+			display: none !important;
+		}
+
+		.on,
+		.on td {
+			color: var(--text) !important;
+		}
+
+		.menu {
+			width: 100%;
+		}
+
+		.menu>.title {
+			display: flex;
+			position: relative;
+
+			color: var(--text-link);
+			font-weight: 600;
+			padding: 0.2em 0 0.2em 1em;
+		}
+
+		.menu>.title * {
+			pointer-events: none;
+		}
+
+		.menu>.contents {
+			display: none;
+			padding-left: 1.2em;
+		}
+
+		.menu.open>.contents {
+			display: block;
+		}
+
+		.buiTable th,
+		.buiTable td {
+			border-bottom: 1px solid var(--border);
+			padding: 0 2px;
+		}
+
+		.buiTable td {
+			color: var(--border);
+			font-weight: var(--weight);
+		}
+
+		.button {
+			display: inline-block;
+			margin: 2px;
+
+			border: 1px solid var(--border);
+			border-radius: 0.9em;
+			font-size: 0.9em;
+			font-weight: var(--weight);
+			padding: 0.1em 0.5em 0;
+			text-align: center;
+			vertical-align: middle;
+		}
+
+		.inputButton {
+			margin: 2px;
+
+			border: 1px solid var(--border);
+			color: var(--border);
+			font-weight: var(--weight);
+			padding: 0 0.2em;
+			text-align: center;
+		}
+
+		.no-scrollbar::-webkit-scrollbar {
+			display: none;
+		}
+
+		.menu>.title::before {
+			box-sizing: border-box;
+			display: block;
+			position: absolute;
+			top: calc(50% - 0.26em);
+			left: 0;
+			height: 0.4em;
+			width: 0.4em;
+
+			border-bottom: 2px solid #999;
+			border-right: 2px solid #999;
+			content: '';
+			transform-origin: 66% 66%;
+			transform: rotate(-45deg);
+			transition: all 0.1s ease-in-out;
+		}
+
+		.menu.open>.title::before {
+			transform: rotate(45deg);
+		}
+
+		a:active,
+		.menu>.title:active,
+		#bound:active {
+			color: var(--text-link-active);
+		}
+
+		img:hover,
+		a:hover,
+		.menu>.title:hover,
+		.buiTr:hover,
+		.inputButton:hover,
+		.button:hover,
+		#candoit:hover,
+		#bound:hover {
+			cursor: pointer;
+		}
+	</style>
+</head>
+
+<body ontouchstart>
+	<div id="loading"></div>
+
+	<div id="result"></div>
+	<div id="bound">設定</div>
+	<div id="settings"></div>
+	<div id="candoit" onclick="main();">Can do it!</div>
+
+	<script>
+		//IOS touchstartバグ対策
+		window.addEventListener("touchstart", () => { });
+
+		//レイアウト関係
+		const _layout = { opened: true }; //データ保持のため変数をオブジェクトに格納する
+		{
+			const result = document.getElementById("result");
+			const bound = document.getElementById("bound");
+			const settings = document.getElementById("settings");
+			const candoit = document.getElementById("candoit");
+
+			//リサイズ時の処理
+			window.addEventListener("resize", function (e) {
+				//vhの更新
+				if (window.visualViewport.scale === 1) _layout.vh = window.innerHeight * 0.01;
+
+				//レイアウトの切り替え
+				if (window.innerWidth < 100 * _layout.vh) {   //縦画面
+					result.style.width = "100%";
+
+					bound.style.left = "0";
+					bound.style.width = "100%";
+					bound.style.setProperty("z-index", "3");
+					bound.style.setProperty("pointer-events", "auto");
+
+					if (_layout.opened) open();
+					else close();
+
+					settings.style.left = "0";
+					settings.style.top = 50 * _layout.vh + bound.clientHeight / 2 + "px";
+					settings.style.width = "100%";
+					settings.style.height = 50 * _layout.vh - bound.clientHeight / 2 + "px";
+
+					candoit.style.left = `calc(50% - ${candoit.clientWidth / 2}px)`;
+					candoit.style.top = 100 * _layout.vh - candoit.clientHeight - 6 + "px";
+				}
+				else {  //横画面
+					result.style.width = "50%";
+					result.style.height = 100 * _layout.vh + "px";
+
+					bound.style.left = "50%";
+					bound.style.top = "0"
+					bound.style.width = "50%";
+					bound.style.setProperty("z-index", "1");
+					bound.style.setProperty("pointer-events", "none");
+
+					settings.style.left = "50%";
+					settings.style.top = bound.clientHeight + "px"
+					settings.style.width = "50%";
+					settings.style.height = 100 * _layout.vh - bound.clientHeight + "px";
+
+					candoit.style.left = `calc(75% - ${candoit.clientWidth / 2}px)`;
+					candoit.style.top = 100 * _layout.vh - candoit.clientHeight - 6 + "px";
+				}
+			});
+			//初期化
+			window.dispatchEvent(new Event("resize"));
+			settings.style.setProperty("padding-bottom", candoit.clientHeight + 12 + "px");
+
+
+			//スワイプ時の処理
+			if ("ontouchstart" in window) bound.addEventListener("touchstart", mdown, false);
+			else bound.addEventListener("mousedown", mdown, false);
+
+			let y;
+			let moved;
+
+			function mdown(e) {
+				//マウスとタッチの差異を吸収
+				let event;
+				if (e.type === "mousedown") {
+					event = e;
+					document.body.addEventListener("mousemove", mmove, false);
+					document.body.addEventListener("mouseup", mup, false);
+					document.body.addEventListener("mouseleave", mup, false);
+				}
+				else {
+					event = e.changedTouches[0];
+					document.body.addEventListener("touchmove", mmove, false);
+					document.body.addEventListener("touchend", mup, false);
+					document.body.addEventListener("touchleave", mup, false);
+				}
+
+				//要素内の相対座標を取得
+				y = event.pageY - this.offsetTop;
+
+				//変数movedの初期化
+				moved = false;
+
+				result.style.setProperty("transition", "none");
+				bound.style.setProperty("transition", "none");
+			}
+
+			function mmove(e) {
+				//マウスとタッチの差異を吸収
+				let event;
+				if (e.type === "mousemove") event = e;
+				else event = e.changedTouches[0];
+
+				if (event.pageY - y < 50 * _layout.vh - bound.clientHeight / 2) open();
+				else if (event.pageY - y > 100 * _layout.vh - bound.clientHeight) close();
+				else {
+					result.style.height = event.pageY - y + "px";
+					bound.style.top = event.pageY - y + "px";
+				}
+
+				moved = true;
+			}
+
+			function mup(e) {
+				//マウスとタッチの差異を吸収
+				let event;
+				if (e.type === "mouseup" || e.type === "mouseleave") event = e;
+				else event = e.changedTouches[0];
+
+				document.body.removeEventListener("mousemove", mmove, false);
+				document.body.removeEventListener("mouseup", mup, false);
+				document.body.removeEventListener("mouseleave", mup, false);
+
+				document.body.removeEventListener("touchmove", mmove, false);
+				document.body.removeEventListener("touchend", mup, false);
+				document.body.removeEventListener("touchleave", mup, false);
+
+				result.style.setProperty("transition", "height 0.15s ease-in");
+				bound.style.setProperty("transition", "top 0.15s ease-in");
+
+				if (moved) {
+					if (event.pageY - y > 70 * _layout.vh - bound.clientHeight / 2) close();
+					else open();
+				}
+				else {
+					if (_layout.opened) close();
+					else open();
+				}
+			}
+
+			function open() {
+				_layout.opened = true;
+				result.style.height = 50 * _layout.vh - bound.clientHeight / 2 + "px";
+				bound.style.top = 50 * _layout.vh - bound.clientHeight / 2 + "px";
+			}
+
+			function close() {
+				_layout.opened = false;
+				result.style.height = 100 * _layout.vh - bound.clientHeight + "px";
+				bound.style.top = 100 * _layout.vh - bound.clientHeight + "px";
+			}
+		}
+
+
+		const weapon = {
+			list: [
+				{
+					name: "大剣",
+					type: "ken",
+					src: "weapon_01.json",
+					motion: {
+						list: [
+							{ name: "縦斬り", value: 48, hits: 1, type: 1 },
+							{ name: "斬り上げ", value: 44, hits: 1, type: 1 },
+							{ name: "溜め斬り3", value: 100 * 1.3, hits: 1, type: 1, default: true },
+							{ name: "強溜め斬り3", value: 120 * 1.3, hits: 1, type: 1 }
+						]
+					},
+					img: {
+						src: "img/weapon_01.png",
+						src_h: "img/weapon_01_h.png"
+					}
+				},
+				{
+					name: "太刀",
+					type: "ken",
+					src: "weapon_02.json",
+					motion: {
+						list: [
+							{ name: "踏み込み斬り", value: 26, hits: 1, type: 1 },
+							{ name: "気刃斬りⅢ", value: 12 + 14 + 34, hits: 3, type: 1 },
+							{ name: "桜花気刃斬Ⅲ", value: 10 + 10 + 40 + 15 + 15 + 40 + 15 + 15, hits: 8, type: 1, default: true }
+						]
+					},
+					img: {
+						src: "img/weapon_02.png",
+						src_h: "img/weapon_02_h.png"
+					}
+				},
+				{
+					name: "片手剣",
+					type: "ken",
+					src: "weapon_03.json",
+					motion: {
+						list: [
+							{ name: "突進斬り", value: 18 * 1.06, hits: 1, type: 1 },
+							{ name: "RX,X,X,A,A", value: (14 + 14 + 13 + 21 + 19) * 1.06, hits: 5, type: 1 },
+							{ name: "XA,X,X,X,XA", value: (18 + 14 + 14 + 13 + 24) * 1.06, hits: 5, type: 1, default: true }
+						]
+					},
+					img: {
+						src: "img/weapon_03.png",
+						src_h: "img/weapon_03_h.png"
+					}
+				},
+				{
+					name: "双剣",
+					type: "ken",
+					src: "weapon_04.json",
+					motion: {
+						list: [
+							{ name: "鬼人突進連斬", value: 7 + 7 + 7 + 7 + 10 + 10, hits: 6, type: 1 },
+							{ name: "鬼人突進連斬（鬼人化時）", value: 8 + 8 + 8 + 8 + 11 + 11, hits: 6, type: 1 },
+							{ name: "真鬼人乱舞", value: 19 + 19 + 4 + 4 + 4 + 4 + 4 + 4 + 4 + 4 + 6 + 20 + 20, hits: 11.8, type: 1 }
+						]
+					},
+					img: {
+						src: "img/weapon_04.png",
+						src_h: "img/weapon_04_h.png"
+					}
+				},
+				{
+					name: "ハンマー",
+					type: "ken",
+					src: "weapon_05.json",
+					motion: {
+						list: [
+							{ name: "縦1→縦2→縦3", value: 42 + 20 + 90, hits: 3, type: 2 },
+							{ name: "溜めⅡ→剛溜めⅡ→真溜めⅡ", value: 40 + 65 + 20 + 105, hits: 4, type: 2 }
+						]
+					},
+					img: {
+						src: "img/weapon_05.png",
+						src_h: "img/weapon_05_h.png"
+					}
+				},
+				{
+					name: "狩猟笛",
+					type: "ken",
+					src: "weapon_06.json",
+					motion: {
+						list: [
+							{ name: "左ぶん回し", value: 30, hits: 1, type: 2 }
+						]
+					},
+					img: {
+						src: "img/weapon_06.png",
+						src_h: "img/weapon_06_h.png"
+					}
+				},
+				{
+					name: "ランス",
+					type: "ken",
+					src: "weapon_07.json",
+					motion: {
+						list: [
+							{ name: "強突き", value: 16 + 16 + 16, hits: 3, type: 1 }
+						]
+					},
+					img: {
+						src: "img/weapon_07.png",
+						src_h: "img/weapon_07_h.png"
+					}
+				},
+				{
+					name: "ガンランス",
+					type: "ken",
+					src: "weapon_08.json",
+					motion: {
+						list: [
+							{ name: "踏み込み突き上げ", value: 28, hits: 1, type: 1 }
+						]
+					},
+					img: {
+						src: "img/weapon_08.png",
+						src_h: "img/weapon_08_h.png"
+					}
+				},
+				{
+					name: "スラッシュアックス",
+					type: "ken",
+					src: "weapon_09.json",
+					motion: {
+						list: [
+							{ name: "縦斬り（剣）", value: 32, hits: 1, type: 1 }
+						]
+					},
+					img: {
+						src: "img/weapon_09.png",
+						src_h: "img/weapon_09_h.png"
+					}
+				},
+				{
+					name: "チャージアックス",
+					type: "ken",
+					src: "weapon_10.json",
+					motion: {
+						list: [
+							{ name: "溜め二連斬り", value: 30 + 20, hits: 2, type: 1 },
+							{ name: "縦斬り（斧）", value: 33, hits: 1, type: 1 }
+						]
+					},
+					img: {
+						src: "img/weapon_10.png",
+						src_h: "img/weapon_10_h.png"
+					}
+				},
+				{
+					name: "操虫棍",
+					type: "ken",
+					src: "weapon_11.json",
+					motion: {
+						list: [
+							{ name: "XXAコンボ", value: 23 + 17 + 21 + 23, hits: 4, type: 1 },
+							{ name: "XXAコンボ（赤エキス時）", value: 25 + 25 + 13 + 15 + 13 + 23 + 15 + 27, hits: 8, type: 1, default: true }
+						]
+					},
+					img: {
+						src: "img/weapon_11.png",
+						src_h: "img/weapon_11_h.png"
+					}
+				},
+				{
+					name: "ライトボウガン",
+					type: "gun",
+					src: "weapon_12.json",
+					motion: {
+						list: [
+							{ name: "LV1 通常弾", value: 6, hits: 1, type: 3 },
+							{ name: "LV2 通常弾", value: 12, hits: 1, type: 3 }
+						]
+					},
+					img: {
+						src: "img/weapon_12.png",
+						src_h: "img/weapon_12_h.png"
+					}
+				},
+				{
+					name: "ヘビィボウガン",
+					type: "gun",
+					src: "weapon_13.json",
+					motion: {
+						list: [
+							{ name: "LV1 通常弾", value: 6, hits: 1, type: 3 },
+							{ name: "LV2 通常弾", value: 12, hits: 1, type: 3 }
+						]
+					},
+					img: {
+						src: "img/weapon_13.png",
+						src_h: "img/weapon_13_h.png"
+					}
+				},
+				{
+					name: "弓",
+					type: "bow",
+					src: "weapon_14.json",
+					motion: {
+						list: [
+							{ name: "連射5", value: 12 + 4 + 3 + 3, hits: 4, type: 3 },
+							{ name: "貫通5", value: 5 * 5, hits: 5, type: 3 }
+						]
+					},
+					img: {
+						src: "img/weapon_14.png",
+						src_h: "img/weapon_14_h.png"
+					}
+				}
+			],
+
+			refreshText() {
+				this.text.textContent = `${this.selected.name}：${this.selected.motion.selected.name}`;
+			},
+
+			change() {
+				const obj = this.selected;
+
+				//武器セレクタ更新
+				this.list.forEach(obj => {
+					obj.img.DOM.style.setProperty("border-bottom", "4px solid transparent");
+					obj.img.DOM.src = obj.img.src;
+				});
+
+				obj.img.DOM.style.setProperty("border-bottom", "4px solid var(--text-link)");
+				obj.img.DOM.src = obj.img.src_h;
+
+				//モーションセレクタ更新
+				if (!obj.motion.DOM) {
+					obj.motion.DOM = document.createElement("select");
+
+					obj.motion.list.forEach(motion => {
+						const option = document.createElement("option");
+						if (motion.default) option.selected = true;
+						option.textContent = motion.name;
+						obj.motion.DOM.appendChild(option);
+					});
+
+					obj.motion.DOM.onchange = () => {
+						obj.motion.selected = obj.motion.list[obj.motion.DOM.selectedIndex];
+						this.refreshText();
+					};
+					obj.motion.DOM.onchange();
+				}
+
+				while (this.selector.firstChild) this.selector.removeChild(this.selector.firstChild);
+				this.selector.appendChild(obj.motion.DOM);
+
+				this.refreshText();
+
+				//その他を更新
+				others.onChangeWeapon();
+			},
+
+			init() {
+				//武器セレクタ作成
+				const div = document.createElement("div");
+
+				div.style.display = "inline-block";
+				div.style.setProperty("max-width", "100%");
+				div.style.setProperty("background", "var(--border)");
+
+				div.style.setProperty("padding", "0 4px");
+				div.style.setProperty("flex-shrink", "0");
+				div.style.setProperty("overflow-x", "auto");
+				div.style.setProperty("white-space", "nowrap");
+				div.style.setProperty("box-sizing", "border-box");
+
+				div.classList.add("no-scrollbar");
+
+				this.list.forEach(a => {
+					const img = document.createElement("img");
+
+					img.src = a.img.src_h;	//画像のプリロード
+					img.src = a.img.src;
+					img.alt = a.name;
+					img.height = "30";
+
+					img.style.setProperty("padding", "6px");
+					img.style.setProperty("-webkit-user-drag", "none");
+					img.style.setProperty("-webkit-touch-callout", "none");
+					img.style.setProperty("border-bottom", "4px solid transparent");
+
+					img.onclick = () => {
+						this.selected = a;
+						this.change();
+					};
+
+					div.appendChild(img);
+					a.img.DOM = img;
+				});
+
+				this.wselector = div;
+
+				//モーションセレクタ作成
+				this.text = document.createElement("span");
+				this.selector = document.createElement("div");
+
+				//初期化
+				this.selected = this.list[0];
+				this.change();
+			},
+
+			setParam(param) {
+				const [array] = decodeParam(param);
+
+				this.list[array[0]].img.DOM.onclick();
+
+				this.selected.motion.DOM.selectedIndex = array[1];
+				this.selected.motion.DOM.onchange();
+			},
+
+			getParam() {
+				return encodeParam([
+					this.list.indexOf(this.selected),
+					this.selected.motion.list.indexOf(this.selected.motion.selected)
+				]);
+			}
+		}
+
+		const mons = {
+			list: [
+				{
+					name: "計算用",
+					bui: {
+						list: [
+							{
+								name: "部位1",
+								phy: [100, 100, 100],
+								att: [0, 0, 0, 0, 0]
+							},
+							{
+								name: "部位2",
+								phy: [100, 100, 100],
+								att: [25, 25, 25, 25, 25]
+							},
+							{
+								name: "部位3",
+								phy: [100, 100, 100],
+								att: [50, 50, 50, 50, 50],
+								default: true
+							},
+							{
+								name: "部位4",
+								phy: [100, 100, 100],
+								att: [75, 75, 75, 75, 75]
+							},
+							{
+								name: "部位5",
+								phy: [100, 100, 100],
+								att: [100, 100, 100, 100, 100]
+							},
+							{
+								name: "部位6",
+								phy: [75, 75, 75],
+								att: [100, 100, 100, 100, 100]
+							},
+							{
+								name: "部位7",
+								phy: [50, 50, 50],
+								att: [100, 100, 100, 100, 100]
+							},
+							{
+								name: "部位8",
+								phy: [25, 25, 25],
+								att: [100, 100, 100, 100, 100]
+							},
+							{
+								name: "部位9",
+								phy: [0, 0, 0],
+								att: [100, 100, 100, 100, 100]
+							}
+						]
+					}
+				}
+			],
+
+			refreshText() {
+				this.text.textContent = this.selected.name + " " + (this.selected.bui.selected.type || "") + " " + this.selected.bui.selected.name;
+			},
+
+			table(buiList) {
+				const table = document.createElement("table");
+
+				table.classList.add("buiTable");
+
+				table.appendChild((() => {
+					const tr = document.createElement("tr");
+
+					["部位", "切", "打", "弾", "火", "水", "雷", "氷", "龍"].forEach((value, index) => {
+						const th = document.createElement("th");
+						th.textContent = value;
+						if (index === 0) th.style.setProperty("text-align", "left");
+						tr.appendChild(th);
+					});
+
+					return tr;
+				})());
+				buiList.forEach(bui => {
+					bui.tr = document.createElement("tr");
+
+					bui.tr.classList.add("buiTr");
+
+					[bui.name, ...bui.phy, ...bui.att].forEach((value, index) => {
+						const td = document.createElement("td");
+						td.textContent = value;
+						if (index === 0) td.style.setProperty("text-align", "left");
+						bui.tr.appendChild(td);
+					});
+
+					bui.tr.onclick = () => {
+						if (this.selected.bui.selected) this.selected.bui.selected.tr.classList.remove("on");
+						bui.tr.classList.add("on");
+						this.selected.bui.selected = bui;
+						this.refreshText();
+					};
+					//初期化
+					if (this.selected.bui.selected === undefined || bui.default) bui.tr.onclick();
+
+					table.appendChild(bui.tr);
+				});
+
+				return table;
+			},
+
+			change() {
+				const bui = this.selected.bui;
+
+				//データ取得
+				if (!bui.list && bui.src) {
+					getJSON(bui.src, json => {
+						bui.list = json;
+						bui.list.forEach(bui => {
+							if (bui.name.match(/\[.+\].+/)) {
+								const [, type, name] = bui.name.match(/\[(.+)\](.+)/);
+								bui.name = name;
+								bui.type = type;
+							}
+						});
+
+						this.change();
+					});
+					return;
+				}
+
+				//テーブル作成
+				if (!bui.DOM) {
+					bui.DOM = document.createElement("div");
+
+					//通常
+					bui.DOM.appendChild((() => {
+						const div = document.createElement("div");
+						div.style.setProperty("margin-top", "0.4em");
+						if (bui.list.find(bui => bui.type !== undefined)) div.textContent = "・通常時";
+						return div;
+					})());
+
+					bui.DOM.appendChild(this.table(bui.list.filter(bui => bui.type === undefined)));
+
+					//特殊
+					if (bui.list.find(bui => bui.type !== undefined)) {
+						bui.DOM.appendChild((() => {
+							const div = document.createElement("div");
+							div.style.setProperty("margin-top", "0.4em");
+							div.textContent = "・" + bui.list.find(bui => bui.type !== undefined).type
+							return div;
+						})());
+
+						bui.DOM.appendChild(this.table(bui.list.filter(bui => bui.type !== undefined)));
+					}
+				}
+
+				//更新
+				while (this.bselector.firstChild) this.bselector.removeChild(this.bselector.firstChild);
+				this.bselector.appendChild(bui.DOM);
+
+				this.refreshText();
+			},
+
+			init() {
+				this.text = document.createElement("span");
+				this.selector = document.createElement("div");
+
+				//monsセレクタ作成
+				this.mselector = document.createElement("select");
+
+				this.list.forEach(mons => {
+					const option = document.createElement("option");
+					option.textContent = mons.name;
+					this.mselector.appendChild(option);
+				});
+
+				this.mselector.onchange = () => {
+					this.selected = this.list[this.mselector.selectedIndex];
+					this.change();
+				};
+
+				this.selector.appendChild(this.mselector);
+
+				//部位セレクタ作成
+				this.bselector = document.createElement("div");
+				this.selector.appendChild(this.bselector);
+
+				//初期化
+				this.selected = this.list[0];
+				this.change();
+
+				//データの取得
+				getJSON("json/monsList.json", json => {
+					//追加
+					this.list.push(...json);
+					json.forEach(mons => {
+						const option = document.createElement("option");
+						option.textContent = mons.name;
+						this.mselector.appendChild(option);
+					});
+				});
+			},
+
+			setParam(param) {
+				const [array] = decodeParam(param);
+
+				this.mselector.selectedIndex = array[0];
+				this.mselector.onchange();
+
+				this.bselector.querySelectorAll("tr.buiTr")[array[1]].onclick();
+			},
+
+			getParam() {
+				return encodeParam([
+					this.list.indexOf(this.selected),
+					this.selected.bui.list.indexOf(this.selected.bui.selected)
+				]);
+			}
+		}
+
+		class inputButton {
+			refreshText() {
+				const tmp = Object.values(this.objs)
+					.filter(obj => obj.value > 0)
+					.map(obj => obj.list[obj.value])
+					.join(" ");
+
+				if (tmp) this.text.textContent = tmp;
+				else this.text.textContent = "なし";
+			}
+
+			change(obj) {
+				if (obj.value === 0) obj.DOM.classList.remove("on");
+				else obj.DOM.classList.add("on");
+
+				obj.DOM.textContent = obj.list[obj.value];
+				this.refreshText();
+			}
+
+			constructor(objs, presets) {
+				this.objs = objs;
+
+				//list作成
+				Object.values(this.objs).forEach(obj => {
+					if ("option" in obj) {
+						obj.list = [obj.name, ...obj.option];
+					}
+					else if ("suffix" in obj) {
+						const tmp = obj.suffix.map(value => obj.name + value);
+						obj.list = [obj.name, ...tmp];
+					}
+					else {
+						obj.list = [obj.name, obj.name];
+					}
+				});
+
+				this.text = document.createElement("span");
+				this.selector = document.createElement("div");
+
+				this.selector.style.display = "grid";
+				this.selector.style.setProperty("grid-template-columns", "repeat(auto-fit, minmax(150px, 1fr))");
+
+				Object.values(objs).forEach(obj => {
+					this.selector.appendChild((() => {
+						obj.DOM = document.createElement("div");
+						obj.DOM.classList.add("inputButton");
+						obj.DOM.onclick = () => {
+							if (obj.value === obj.list.length - 1) obj.value = 0;
+							else obj.value++;
+
+							this.change(obj);
+						};
+						//初期化
+						this.change(obj);
+
+						return obj.DOM;
+					})());
+				});
+
+				//プリセットボタン作成
+				if (presets) {
+					this.preset = document.createElement("div");
+
+					presets.forEach(preset => {
+						this.preset.appendChild((() => {
+							const div = document.createElement("div");
+
+							div.classList.add("button");
+							div.textContent = preset.name;
+							div.onclick = () => {
+								Object.values(this.objs).forEach((obj, index) => {
+									obj.value = preset.values[index];
+									this.change(obj);
+								});
+							};
+
+							return div;
+						})());
+					});
+				}
+			}
+
+			setParam(param) {
+				const [array] = decodeParam(param);
+
+				Object.values(this.objs).forEach((obj, index) => {
+					obj.value = array[index];
+					this.change(obj);
+				});
+			}
+
+			getParam() {
+				const tmp = [];
+				Object.values(this.objs).forEach(obj => { tmp.push(obj.value); });
+				return encodeParam(tmp);
+			}
+		};
+
+		const skills = {
+			kougeki: {
+				name: "攻撃力UP",
+				value: 0,
+				suffix: ["【小】", "【中】", "【大】"]
+			},
+			mikiri: {
+				name: "見切り",
+				value: 1,
+				suffix: ["+1", "+2", "+3"]
+			},
+			kireaji: {
+				name: "斬れ味レベル",
+				value: 2,
+				suffix: ["+1", "+2"]
+			},
+			donki: {
+				name: "鈍器使い",
+				value: 0,
+				includeMul: true
+			},
+			chokai: {
+				name: "超会心",
+				value: 1
+			},
+			urakai: {
+				name: "裏会心",
+				value: 0
+			},
+			jakuten: {
+				name: "弱点特攻",
+				value: 1
+			},
+			rengeki: {
+				name: "連撃の心得",
+				value: 0
+			},
+			hien: {
+				name: "飛燕",
+				value: 0,
+				includeMul: true
+			},
+			fuChoChi: {
+				name: "フ/挑/力",
+				value: 0,
+				option: ["フルチャージ", "挑戦者+1", "挑戦者+2", "力の解放+1", "力の解放+2"]
+			},
+			sakaurami: {
+				name: "逆恨み",
+				value: 0,
+				includeMul: true
+			},
+			shichu: {
+				name: "死中に活",
+				value: 0
+			},
+			fukutsu: {
+				name: "不屈",
+				value: 0,
+				suffix: ["(1乙)", "(2乙)"]
+			},
+			kajiba: {
+				name: "火事場力+2",
+				value: 0
+			},
+			ryuki: {
+				name: "龍気活性",
+				value: 0
+			},
+			attKai: {
+				name: "会心撃【属性】",
+				value: 0
+			},
+			allAttUp: {
+				name: "属性攻撃強化",
+				value: 0
+			},
+			attUp: {
+				name: "○属性攻撃強化",
+				suffix: ["+1", "+2"],
+				value: 0
+			}
+		};
+
+		const skillPresets = [
+			{
+				name: "斬2+業物",
+				values: [0, 1, 2, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+			},
+			{
+				name: "斬2",
+				values: [0, 2, 2, 0, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+			},
+			{
+				name: "業物",
+				values: [0, 1, 0, 0, 1, 0, 1, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0]
+			},
+			{
+				name: "属性1",
+				values: [0, 2, 0, 0, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0]
+			},
+			{
+				name: "属性2",
+				values: [0, 2, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 2]
+			},
+			{
+				name: "なし",
+				values: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+			},
+			{
+				name: "TO",
+				values: [0, 0, 0, 0, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+			}
+		];
+
+		const catSkills = {
+			kougeki: {
+				name: "攻撃力",
+				suffix: ["【小】", "【中】", "【大】"],
+				value: 3
+			},
+			saimin: {
+				name: "ネコの短期催眠術",
+				value: 0
+			},
+			kajiba: {
+				name: "ネコの火事場力",
+				value: 0
+			}
+		};
+
+		const items = {
+			gofu: {
+				name: "力の護符",
+				value: 1
+			},
+			tsume: {
+				name: "力の爪",
+				value: 1
+			},
+			kijin: {
+				name: "鬼人薬",
+				suffix: ["", "グレート"],
+				value: 0
+			},
+			tane: {
+				name: "種 / 丸薬 / 鬼人弾",
+				option: ["怪力の種 / 鬼人笛", "怪力の丸薬", "鬼人弾", "鬼人会心弾"],
+				value: 0
+			},
+			jinyaku: {
+				name: "刃薬",
+				option: ["混沌Ⅰ / 混沌Ⅱ", "会心 / 混沌Ⅲ", "会心 + 混沌Ⅲ"],
+				value: 0
+			}
+		};
+
+		const others = {
+			filter: [
+				{
+					nameList: ["火", "水", "雷", "氷", "龍", "毒", "麻痺", "睡眠", "爆破", "無"],
+					columns: 5,
+					isValid() { return weapon.selected.type !== "gun"; },
+					func(w) {
+						for (let i = 0; i < 9; i++) {
+							if (this.values[i] === 1 && w.att[i]) return true;
+						}
+						return this.values[9] === 1 && w.att.every(value => value === 0);
+					}
+				},
+
+				{
+					nameList: ["ーーー", "◯ーー", "◯◯ー", "◯◯◯"],
+					columns: 4,
+					isValid() { return true; },
+					func(w) {
+						return this.values[w.slot] === 1;
+					}
+				},
+
+				{
+					nameList: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, "X"],
+					columns: 6,
+					isValid() { return true; },
+					func(w) {
+						return w.rare === 0 ? this.values[10] : this.values[w.rare - 1];
+					}
+				},
+
+				{
+					nameList: ["強撃", "強属性", "滅龍", "麻痺", "毒", "減気"],
+					columns: 3,
+					isValid() { return weapon.selected.name === "スラッシュアックス"; },
+					func(w) {
+						for (let i = 0; i < 6; i++) {
+							if (this.values[i] === 1 && w.others.match(new RegExp(this.nameList[i]))) return true;
+						}
+					}
+				},
+
+				{
+					nameList: ["強属性", "榴弾"],
+					columns: 2,
+					isValid() { return weapon.selected.name === "チャージアックス"; },
+					func(w) {
+						for (let i = 0; i < 2; i++) {
+							if (this.values[i] === 1 && w.others === this.nameList[i]) return true;
+						}
+					}
+				},
+
+				{
+					nameList: ["クルドローン", "マルドローン", "バレットホーク", "光のルフ", "とら"],
+					columns: 2,
+					isValid() { return weapon.selected.name === "操虫棍"; },
+					func(w) {
+						for (let i = 0; i < 5; i++) {
+							if (this.values[i] === 1 && w.others === this.nameList[i]) return true;
+						}
+					}
+				},
+
+				{
+					nameList: ["通1", "通2", "通3", "回1", "回2", "火", "貫1", "貫2", "貫3", "毒1", "毒2", "水", "散1", "散2", "散3", "麻1", "麻2", "雷", "徹1", "徹2", "徹3", "睡1", "睡2", "氷", "拡1", "拡2", "拡3", "減1", "減2", "龍"],
+					columns: 6,
+					isValid() { return weapon.selected.type === "gun"; },
+					func(w) {
+						// and検索
+						for (let i = 0; i < 30; i++) {
+							if (this.values[i] && !(w.load[i] > 0)) return false;
+						}
+						return true;
+					}
+				},
+
+				{
+					nameList: ["LV1 強装弾", "LV2 強装弾", "LV1 遠撃弾", "LV2 遠撃弾", "LV1 重撃弾", "LV2 重撃弾", "LV1 大砲弾", "LV2 大砲弾", "LV1 斬裂弾", "LV2 斬裂弾", "LV1 爆破弾", "LV2 爆破弾", "LV1 貫通火炎弾", "LV2 貫通火炎弾", "LV1 貫通水冷弾", "LV2 貫通水冷弾", "LV1 貫通電撃弾", "LV2 貫通電撃弾", "LV1 貫通氷結弾", "LV2 貫通氷結弾", "LV2 火炎弾", "LV2 水冷弾", "LV2 電撃弾", "LV2 氷結弾", "LV2 滅龍弾", "烈光弾", "痛撃弾", "ツブテ弾", "連爆榴弾", "榴散弾", "竜撃弾", "毒煙弾", "閃光弾", "こやし弾", "鬼人弾", "鬼人会心弾", "硬化弾", "硬化強靭弾", "鬼人硬化弾", "治癒活力弾", "広域回復弾"],
+					columns: 2,
+					isValid() { return weapon.selected.type === "gun"; },
+					func(w) {
+						// and検索
+						for (let i = 0; i < 41; i++) {
+							if (this.values[i] && !(w.bltIn.find(item => item.match(new RegExp(this.nameList[i]))))) return false;
+						}
+						return true;
+					}
+				},
+
+				{
+					nameList: ["強1", "強2", "属1", "属2", "接", "毒", "麻", "睡", "減", "爆"],
+					columns: 5,
+					isValid() { return weapon.selected.type === "bow"; },
+					func(w) {
+						// and検索
+						for (let i = 0; i < 10; i++) {
+							if (this.values[i] && !w.load.includes(this.nameList[i])) return false;
+						}
+						return true;
+					}
+				}
+			],
+
+			refreshText() {
+				if (!this.initialized) return;
+
+				const tmp = [];
+
+				//db
+				tmp.push(this.db.name);
+
+				//filter
+				tmp.push((() => {
+					const tmp = [];
+
+					this.filter.filter(obj => obj.isValid()).forEach(obj => {
+						obj.values.forEach((v, i) => {
+							if (v) tmp.push(obj.nameList[i]);
+						});
+					});
+
+					if (tmp.length) return tmp.join(" ");
+					else return "なし";
+				})());
+
+				//sort
+				tmp.push(`${this.sort.key.name} ${this.sort.reverse ? "昇順" : "降順"}`);
+
+				//shpFunc
+				tmp.push(this.shpFunc.name);
+
+				//expFormat
+				tmp.push(this.expFormat.name);
+
+				this.text.textContent = tmp.map(str => `[${str}]`).join(" ");
+			},
+
+			init() {
+				this.text = document.createElement("span");
+				this.selector = document.createElement("div");
+
+				//データベース
+				this.selector.appendChild((() => {
+					const div = document.createElement("div");
+					div.textContent = "・データベース";
+					return div;
+				})());
+
+				this.selector.appendChild((() => {
+					const select = document.createElement("select");
+					select.id = "db";
+
+					const dbList = [
+						{
+							name: "G級最終強化",
+							path: "json/weapon/g/",
+							propertyName: "listG"
+						},
+						{
+							name: "上位最終強化",
+							path: "json/weapon/h/",
+							propertyName: "listH"
+						},
+						{
+							name: "全て",
+							path: "json/weapon/all/",
+							propertyName: "listAll"
+						}
+					];
+
+					dbList.forEach(obj => {
+						const option = document.createElement("option");
+						option.textContent = obj.name;
+						select.appendChild(option);
+					});
+
+					select.onchange = () => {
+						this.db = dbList[select.selectedIndex];
+						this.refreshText();
+					};
+					select.onchange();
+
+					return select;
+				})());
+
+				//絞り込み設定
+				this.selector.appendChild((() => {
+					const div = document.createElement("div");
+					div.style.padding = "0.5em 0 0";
+					div.textContent = "・フィルター";
+					return div;
+				})());
+
+				this.filter.forEach(obj => {
+					obj.DOM = document.createElement("div");
+
+					obj.DOM.style.display = "grid";
+					obj.DOM.style.setProperty("grid-template-columns", `repeat(${obj.columns}, 1fr)`);
+
+					obj.values = new Array(obj.nameList.length).fill(0);
+
+					obj.values.forEach((value, index, values) => {
+						obj.DOM.appendChild((() => {
+							const div = document.createElement("div");
+							div.classList.add("inputButton");
+							div.textContent = obj.nameList[index];
+							div.onclick = () => {
+								div.classList.toggle("on");
+								values[index] ^= 1;
+
+								this.refreshText();
+							};
+							return div;
+						})());
+					});
+
+					this.selector.appendChild(obj.DOM);
+				});
+
+				this.refreshText();
+
+				//ソート設定
+				this.selector.appendChild((() => {
+					const div = document.createElement("div");
+					div.style.padding = "0.5em 0 0";
+					div.textContent = "・ソート";
+					return div;
+				})());
+
+				this.sort = {};
+
+				this.selector.appendChild((() => {
+					const select = document.createElement("select");
+					select.id = "sortKey";
+
+					const keyList = [
+						{
+							name: "期待値",
+							func(a, b) {
+								return b.exp.sum - a.exp.sum;
+							}
+						},
+						{
+							name: "期待値（物理）",
+							func(a, b) {
+								return b.exp.phy - a.exp.phy;
+							}
+						},
+						{
+							name: "期待値（属性）",
+							func(a, b) {
+								return b.exp.att.reduce((pre, cur) => pre + cur) - a.exp.att.reduce((pre, cur) => pre + cur);
+							}
+						},
+						{
+							name: "攻撃力",
+							func(a, b) {
+								return b.origin.pow - a.origin.pow;
+							}
+						},
+						{
+							name: "属性値",
+							func(a, b) {
+								return Math.max(...b.origin.att) - Math.max(...a.origin.att);
+							}
+						},
+						{
+							name: "会心率",
+							func(a, b) {
+								return b.origin.aff - a.origin.aff;
+							}
+						},
+						{
+							name: "ゲージ長（右端）",
+							func(a, b) {
+								if (!a.gage) return 0;
+
+								const tmp = gage => {
+									for (let i = gage.length - 1; i >= 0; i--) {
+										if (gage[i]) return gage[i];
+									}
+								};
+								const lv = skills.kireaji.value;
+
+								return tmp(b.gage[lv]) - tmp(a.gage[lv]);
+							}
+						},
+						{
+							name: "ゲージ長（全体）",
+							func(a, b) {
+								if (!a.gage) return 0;
+
+								const lv = skills.kireaji.value;
+
+								return b.gage[lv].reduce((pre, cur) => pre + cur) - a.gage[lv].reduce((pre, cur) => pre + cur);
+							}
+						},
+						{
+							name: "スロット数",
+							func(a, b) {
+								return b.slot - a.slot;
+							}
+						},
+						{
+							name: "防御力",
+							func(a, b) {
+								return b.def - a.def;
+							}
+						},
+						{
+							name: "レア度",
+							func(a, b) {
+								return b.rare - a.rare;
+							}
+						},
+						{
+							name: "名前",
+							func(a, b) {
+								if (b.name > a.name) return 1;
+								else if (b.name === a.name) return 0;
+								else return -1
+							}
+						},
+						{
+							name: "名前（文字数）",
+							func(a, b) {
+								return b.name.length - a.name.length;
+							}
+						}
+					];
+					keyList.forEach(key => {
+						const option = document.createElement("option");
+						option.textContent = key.name;
+						select.appendChild(option);
+					});
+
+					select.onchange = () => {
+						this.sort.key = keyList[select.selectedIndex];
+
+						this.refreshText();
+					};
+					select.onchange();
+
+					return select;
+				})());
+
+				this.selector.appendChild((() => {
+					const select = document.createElement("select");
+					select.id = "sortOrder";
+
+					["降順", "昇順"].forEach(value => {
+						const option = document.createElement("option");
+						option.textContent = value;
+						select.appendChild(option);
+					});
+
+					select.onchange = () => {
+						this.sort.reverse = select.selectedIndex;
+
+						this.refreshText();
+					};
+
+					return select;
+				})());
+
+				//斬れ味計算設定
+				this.selector.appendChild((() => {
+					const div = document.createElement("div");
+					div.style.padding = "0.5em 0 0";
+					div.textContent = "・斬れ味計算";
+					return div;
+				})());
+
+				this.selector.appendChild((() => {
+					const select = document.createElement("select");
+					select.id = "shpFunc";
+
+					const phyList = [0.5, 0.75, 1, 1.05, 1.2, 1.32, 1.39];
+					const attList = [0.25, 0.5, 0.75, 1, 1.06256, 1.125, 1.2];
+					const shpFuncList = [
+						{
+							name: "先端",
+							func(gage) {
+								for (let i = 6; i >= 0; i--) {
+									if (gage[i]) return { phy: phyList[i], att: attList[i] };
+								}
+							}
+						}
+					];
+					//「平均」を追加
+					{
+						const average = (gage, total) => {
+							let rest = total;
+							let phy = 0;
+							let att = 0;
+							for (let i = 6; i >= 0; i--) {
+								if (gage[i] === 0) continue;
+
+								if (gage[i] < rest && i > 0) {
+									phy += gage[i] * phyList[i];
+									att += gage[i] * attList[i];
+
+									rest -= gage[i];
+								}
+								else {
+									phy += rest * phyList[i];
+									att += rest * attList[i];
+
+									return { phy: phy / total, att: att / total };
+								}
+							}
+						};
+						[25, 50, 75, 100, 200, 450].forEach(value => {
+							shpFuncList.push({
+								name: `平均(${value})`,
+								func(gage) {
+									return average(gage, value);
+								}
+							});
+						});
+					}
+
+					shpFuncList.forEach(obj => {
+						const option = document.createElement("option");
+						option.textContent = obj.name;
+						select.appendChild(option);
+					});
+
+					select.onchange = () => {
+						this.shpFunc = shpFuncList[select.selectedIndex];
+						this.refreshText();
+					};
+					select.onchange();
+
+					return select;
+				})());
+
+				//期待値の表示形式
+				this.selector.appendChild((() => {
+					const div = document.createElement("div");
+					div.style.padding = "0.5em 0 0";
+					div.textContent = "・期待値の表示形式";
+					return div;
+				})());
+
+				this.selector.appendChild((() => {
+					const select = document.createElement("select");
+					select.id = "expFormat";
+
+					const formatList = [
+						{
+							name: "無変換",
+							func(list) { }
+						},
+						{
+							name: "百分率",
+							func(list) {
+								const max = Math.max(...list.map(w => w.exp.sum));
+
+								list.forEach(w => {
+									const tmp = w.exp.sum / max * 100;
+
+									w.exp.phy = w.exp.phy / w.exp.sum * tmp;
+									w.exp.att = w.exp.att.map(value => {
+										return value / w.exp.sum * tmp;
+									});
+
+									w.exp.sum = tmp;
+								});
+							}
+						},
+						{
+							name: "偏差値",
+							func(list) {
+								const avg = list.map(w => w.exp.sum).reduce((pre, cur) => pre + cur) / list.length;
+								const sd = Math.sqrt(list.map(w => Math.pow(w.exp.sum - avg, 2)).reduce((pre, cur) => pre + cur) / list.length);
+
+								list.forEach(w => {
+									const tmp = (w.exp.sum - avg) / sd * 10 + 50;
+
+									w.exp.phy = w.exp.phy / w.exp.sum * tmp;
+									w.exp.att = w.exp.att.map(value => {
+										return value / w.exp.sum * tmp;
+									});
+
+									w.exp.sum = tmp;
+								});
+							}
+						}
+					];
+
+					formatList.forEach(obj => {
+						const option = document.createElement("option");
+						option.textContent = obj.name;
+						select.appendChild(option);
+					});
+
+					select.onchange = () => {
+						this.expFormat = formatList[select.selectedIndex];
+						this.refreshText();
+					};
+					select.onchange();
+
+					return select;
+				})());
+
+				this.initialized = true;
+
+				this.onChangeWeapon();
+			},
+
+			onChangeWeapon() {
+				if (!this.selector) return;
+
+				this.filter.forEach(obj => {
+					if (obj.isValid()) obj.DOM.classList.remove("hide");
+					else obj.DOM.classList.add("hide");
+				});
+
+				this.refreshText();
+			},
+
+			setParam(param) {
+				const arrayList = decodeParam(param);
+
+				//db
+				{
+					const sfDOM = this.selector.querySelector("select#db");
+					sfDOM.selectedIndex = arrayList[0][0];
+					sfDOM.onchange();
+				}
+
+				//filter
+				{
+					const DOMList = [];
+					this.filter.forEach(obj => { DOMList.push(...obj.DOM.querySelectorAll("div")); });
+					arrayList[1].forEach(value => { DOMList[value].onclick(); });
+				}
+
+				//sort
+				{
+					const keyDOM = this.selector.querySelector("select#sortKey");
+					keyDOM.selectedIndex = arrayList[2][0];
+					keyDOM.onchange();
+
+					const orderDOM = this.selector.querySelector("select#sortOrder");
+					orderDOM.selectedIndex = arrayList[2][1];
+					orderDOM.onchange();
+				}
+
+				//shpFunc
+				{
+					const sfDOM = this.selector.querySelector("select#shpFunc");
+					sfDOM.selectedIndex = arrayList[3][0];
+					sfDOM.onchange();
+				}
+
+				//expFormat
+				{
+					const sfDOM = this.selector.querySelector("select#expFormat");
+					sfDOM.selectedIndex = arrayList[4][0];
+					sfDOM.onchange();
+				}
+			},
+
+			getParam() {
+				const args = [];
+
+				//db
+				args.push([
+					this.selector.querySelector("select#db").selectedIndex
+				]);
+
+				//filter
+				args.push((() => {
+					const tmp = [];
+
+					const valuesList = [];
+					this.filter.forEach(obj => { valuesList.push(...obj.values); });
+					valuesList.forEach((value, index) => { if (value === 1) tmp.push(index); });
+
+					return tmp;
+				})());
+
+				//sort
+				args.push([
+					this.selector.querySelector("select#sortKey").selectedIndex,
+					this.selector.querySelector("select#sortOrder").selectedIndex
+				]);
+
+				//shpFunc
+				args.push([
+					this.selector.querySelector("select#shpFunc").selectedIndex
+				]);
+
+				//expFormat
+				args.push([
+					this.selector.querySelector("select#expFormat").selectedIndex
+				]);
+
+				return encodeParam(...args);
+			}
+		}
+
+		function encodeParam(...arrayList) {
+			return arrayList
+				.map(array => {
+					// 0+0+0 => 0*3 のように圧縮
+					for (let i = 0; i < array.length; i++) {
+						let chainEnd = i + 1;
+						for (; chainEnd < array.length; chainEnd++) {
+							if (array[i] !== array[chainEnd]) break;
+						}
+
+						if (chainEnd - i >= 3) {
+							array.splice(i, chainEnd - i, `${array[i]}*${chainEnd - i}`);
+						}
+					}
+
+					return array.join(" ");
+				})
+				.join("_");
+		}
+
+		function decodeParam(param) {
+			return param
+				.split("_")
+				.map(v => {
+					if (v === "") return [];
+					else return v
+						.split(" ")
+						.map(v => {
+							const match = v.match(/([0-9]+)\*([0-9]+)/);
+
+							if (match) return new Array(parseInt(match[2])).fill(parseInt(match[1]));
+							else return parseInt(v);
+						})
+						.flat();
+				});
+		}
+
+		function copyToCB(str) {
+			//テキストエリア作成
+			const textarea = document.createElement("textarea");
+
+			textarea.style = "position: absolute; z-index: -999;";
+			textarea.textContent = str;
+
+			document.body.appendChild(textarea);
+
+			//選択
+			textarea.select();
+
+			//実行
+			document.execCommand("copy");
+
+			//テキストエリア削除
+			document.body.removeChild(textarea);
+		}
+
+		function getJSON(src, callback) {
+			fetch(src)
+				.then(response => {
+					if (!response.ok) throw new Error(`fetch error: status = ${response.status}`);
+					else return response.json();
+				})
+				.then(json => { callback(json); })
+				.catch(error => { throw new Error("fetch error:", error); })
+				.finally(() => {
+					document.getElementById("loading").style.display = "none";
+				});
+				
+			document.getElementById("loading").style.display = "block";
+		}
+
+		function createMenu(titleText, defaultOpen = false) {
+			const menu = document.createElement("div");
+			menu.classList.add("menu");
+			if (defaultOpen) menu.classList.add("open");
+
+			let title;
+			menu.appendChild((() => {
+				const div = document.createElement("div");
+
+				div.classList.add("title");
+				div.addEventListener("click", e => {
+					e.target.parentNode.classList.toggle("open");
+				});
+				div.appendChild((() => {
+					title = document.createElement("span");
+
+					title.style.setProperty("white-space", "nowrap");
+					title.style.setProperty("transform-origin", "left");
+					title.appendChild((() => {
+						const span = document.createElement("span");
+						span.innerHTML = titleText;
+
+						return span;
+					})());
+
+					const onchange = () => {
+						title.style.transform = "scale(1)";
+						const ratio = window.getComputedStyle(title.parentNode).width.match(/(.+)px/)[1] / title.getBoundingClientRect().width;
+
+						if (ratio < 1) title.style.transform = `scale(${ratio})`;
+					};
+					new MutationObserver(onchange).observe(title, { childList: true, subtree: true });
+					window.addEventListener("resize", onchange);
+
+					return title;
+				})());
+
+				return div;
+			})());
+
+			let content;
+			menu.appendChild((() => {
+				content = document.createElement("div");
+				content.classList.add("contents");
+
+				return content;
+			})());
+
+			return [menu, title, content];
+		}
+
+		function calcExp(w) {
+			///属性攻撃強化
+			w.att = w.att.map((att, index) => {
+				if (index < 5 && att !== 0) {
+					let tmp = att;
+
+					//全属性
+					if (skills.allAttUp.value) tmp *= 1.1;
+
+					//1属性
+					if (skills.attUp.value === 1) {
+						tmp *= 1.05;
+						tmp += 4;
+					}
+					else if (skills.attUp.value === 2) {
+						tmp *= 1.1;
+						tmp += 6;
+					}
+
+					//上限
+					if (tmp > att * 1.2 + 6) return Math.floor(att * 1.2 + 6); //*1.2+6で頭打ち
+					else return Math.floor(tmp);
+				}
+				else return att;
+			});
+
+			///加算
+
+			//攻撃力UP
+			w.pow += [0, 10, 15, 20][skills.kougeki.value];
+
+			//見切り
+			w.aff += [0, 10, 20, 30][skills.mikiri.value];
+
+			// 斬れ味補正(/クリティカル補正)
+			if (weapon.selected.type === "ken") {
+				w.shp = others.shpFunc.func(w.gage[skills.kireaji.value]);
+			}
+
+			//弱点特攻
+			if (skills.jakuten.value && mons.selected.bui.selected.phy[weapon.selected.motion.selected.type] >= 45) w.aff += 50;
+
+			//連撃の心得
+			if (skills.rengeki.value) w.aff += 25;
+
+			//フ/挑/力
+			w.pow += [0, 20, 10, 20, 0, 0][skills.fuChoChi.value];
+			w.aff += [0, 0, 10, 15, 30, 50][skills.fuChoChi.value];
+
+			if (skills.sakaurami.value) w.pow += 20;
+			if (skills.shichu.value) w.pow += 20;
+
+			//攻撃力UP(ネコ)
+			w.pow += [0, 3, 5, 7][catSkills.kougeki.value];
+
+			//短期催眠術
+			if (catSkills.saimin.value) w.pow += 3;
+
+			//護符, 爪
+			if (items.gofu.value) w.pow += 6;
+			if (items.tsume.value) w.pow += 9;
+
+			//鬼人薬
+			w.pow += [0, 5, 7][items.kijin.value];
+
+			//種/丸薬/鬼人弾
+			w.pow += [0, 10, 25, 10, 15][items.tane.value];
+			if (items.tane.value === 4) w.aff += 10;
+			if (weapon.selected.type === "ken") {
+				if (items.tane.value === 3 || items.tane.value === 4) w.shp.phy *= 1.1;
+			}
+
+			//刃薬
+			w.aff += [0, 15, 30, 60][items.jinyaku.value];
+
+			///乗算
+
+			//鈍器
+			if (weapon.selected.type === "ken") {
+				if (skills.donki.value) {
+					const cur = curGage(w.gage[skills.kireaji.value]);
+
+					w.pow *= (cur === 0 || cur === 1) ? 1.2
+						: cur === 2 ? 1.15
+							: cur === 3 ? 1.1
+								: 1;
+				}
+			}
+
+			//飛燕
+			if (skills.hien.value) w.pow *= 1.1;
+
+			//不屈
+			w.pow *= [1, 1.1, 1.2][skills.fukutsu.value];
+
+			//火事場力
+			if (catSkills.kajiba.value) w.pow *= 1.35;
+			else if (skills.kajiba.value) w.pow *= 1.3;
+
+			//龍気活性
+			if (skills.ryuki.value) {
+				w.pow *= 1.1;
+				w.att = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+			}
+
+			//切り捨て
+			w.pow = Math.floor(w.pow);
+
+			//裏会心
+			if (skills.urakai.value && w.aff < 0) w.aff = -w.aff / 4;
+
+
+			///期待値
+			w.exp = {};
+
+			//物理
+			w.exp.phy = (() => {
+				const mValue = weapon.selected.motion.selected.value;
+				const chokai = skills.chokai.value;
+				const uraKai = skills.urakai.value;
+				const nikusitu = mons.selected.bui.selected.phy[weapon.selected.motion.selected.type - 1];
+
+				return 0.01 * mValue * w.pow * ((chokai && !(uraKai && w.origin.aff < 0) ? 0.4 : 0.25) * 0.01 * (w.aff > 100 ? 100 : w.aff) + 1) * w.shp.phy * 0.01 * nikusitu;
+			})();
+
+			//属性
+			w.exp.att = w.att.map((att, index) => {
+				if (att === 0) return 0;
+
+				const mHits = weapon.selected.motion.selected.hits;
+				const uraKai = skills.urakai.value;
+
+				if (index < 5) {
+					const attKai = (() => {
+						if (skills.attKai.value && w.aff > 0 && !(uraKai && w.origin.aff < 0)) {
+							const wIndexIs = i => weapon.selected === weapon.list[i];
+
+							if (wIndexIs(0)) return 0.2;
+							else if (wIndexIs(2) || wIndexIs(3) || wIndexIs(11)) return 0.35;
+							else if (wIndexIs(12) || wIndexIs(13)) return 0.3;
+							else return 0.25;
+						}
+						else return 0;
+					})();
+					const nikusitu = mons.selected.bui.selected.att[index];
+
+					return mHits * att * (attKai * w.aff * 0.01 + 1) * w.shp.att * 0.01 * nikusitu;
+				}
+				else if (index === 5 || index === 8) {
+					return weapon.selected.motion.selected.hits * 0.4 * att / 3;
+				}
+				else return 0;
+			});
+			const cnt = w.att.filter(att => att > 0).length;
+			if (cnt >= 2) w.exp.att = w.exp.att.map(att => att / cnt);
+
+			//合計
+			w.exp.sum = w.exp.phy + w.exp.att.reduce((pre, cur) => pre + cur);
+
+			function curGage(gage) {
+				for (let i = gage.length - 1; i >= 0; i--) {
+					if (gage[i]) return i;
+				}
+			}
+		}
+
+		function display(list) {
+			const result = document.getElementById("result");
+
+			while (result.firstChild) result.removeChild(result.firstChild);
+
+			const table = document.createElement("table");
+			list.forEach((w, index) => {
+				const tr = document.createElement("tr");
+
+				//ランキング情報
+				tr.appendChild((() => {
+					const td = document.createElement("td");
+
+					td.style.width = "1px";
+
+					td.appendChild((() => {
+						const div = document.createElement("div");
+
+						div.style.setProperty("text-align", "left");
+						div.style.setProperty("white-space", "nowrap");
+
+						div.textContent = index + 1 + "位";
+						return div;
+					})());
+
+					td.appendChild((() => {
+						const div = document.createElement("div");
+						div.textContent = w.exp.sum.toFixed(1);
+						return div;
+					})());
+
+					td.appendChild((() => {
+						const div = document.createElement("div");
+
+						div.style.setProperty("font-size", "0.8em");
+
+						div.innerHTML = w.exp.phy.toFixed(1);
+						w.exp.att.forEach((att, index) => {
+							if (w.origin.att[index]) div.textContent += `+${att.toFixed(1)}`;
+						});
+
+						return div;
+					})());
+
+					return td;
+				})());
+
+				//武器情報
+				tr.appendChild((() => {
+					const td = document.createElement("td");
+
+					//アイコン, 名前, その他
+					td.appendChild((() => {
+						const div = document.createElement("div");
+
+						div.style.display = "flex";
+						div.style.setProperty("justify-content", "space-between");
+
+						//アイコン, 名前
+						div.appendChild((() => {
+							const a = document.createElement("a");
+
+							a.style.display = "flex";
+
+							a.href = w.url;
+							a.target = "_blank";
+							a.rel = "noopener noreferrer";
+
+							//アイコン
+							a.appendChild((() => {
+								const iconColor = ["#7b00ff", "#e7e7e7", "#b592f7", "#ded75a", "#ef8e9c", "#6bc773", "#738eff", "#de555a", "#4a9ead", "#ef8e5a", "#ff45be"];
+								const div = document.createElement("div");
+
+								div.style.width = "1em";
+								div.style.height = "1em";
+								div.style.margin = "0.25em 0.25em 0.25em 0";
+								div.style.border = "1.5px solid var(--border)";
+								div.style.background = iconColor[w.rare];
+								div.style.setProperty("box-sizing", "border-box");
+
+								return div;
+							})());
+
+							//名前
+							a.appendChild((() => {
+								const span = document.createElement("span");
+
+								span.textContent = `${w.name} LV${w.LV}`;
+
+								return span;
+							})());
+
+							return a;
+						})());
+
+						//その他
+						div.appendChild((() => {
+							const wIndexIs = i => weapon.selected === weapon.list[i];
+							const div = document.createElement("div");
+
+							if (wIndexIs(5)) {
+								const toneColor = ["#f0f4f0", "#c4f", "#f66", "#09f", "#3cb05d", "#e6cb00", "#6cf", "#f90"];
+
+								div.style.display = "flex";
+								div.style.gap = "0.5em";
+								div.style.padding = "0 0.5em";
+								div.style.background = "var(--border)";
+
+
+								w.others.forEach(tone => {
+									const span = document.createElement("span");
+
+									//span.style.padding = "0 0.2em";
+									span.style.color = toneColor[tone - 1];
+									span.textContent = "♪";
+
+									div.appendChild(span);
+								});
+							}
+							else if (wIndexIs(8)) {
+								const match = w.others.match(/([^0-9]+)([0-9]+)/);
+
+								if (match) div.textContent = `${match[1]}ビン(${match[2]})`;
+								else div.textContent = `${w.others}ビン`;
+							}
+							else if (wIndexIs(9)) {
+								div.textContent = `${w.others}ビン`;
+							}
+							else if (wIndexIs(13)) {
+								div.textContent = w.arc;
+							}
+							else {
+								if (w.others) div.textContent = w.others;
+							}
+
+							return div;
+						})());
+
+						return div;
+					})());
+
+					//攻撃力, 属性値, 会心率, 防御力, スロット
+					td.appendChild((() => {
+						const div = document.createElement("div");
+
+						div.style.display = "flex";
+						div.style.setProperty("justify-content", "space-between");
+
+						//攻撃力, 属性値, 会心率
+						div.appendChild((() => {
+							const div = document.createElement("div");
+
+							//攻撃力
+							div.appendChild((() => {
+								const span = document.createElement("span");
+
+								span.textContent = w.pow;
+								if (w.pow !== w.origin.pow) span.style.color = "#0c0";
+
+								return span;
+							})());
+
+							//属性値
+							div.appendChild((() => {
+								const attStr = ["火", "水", "雷", "氷", "龍", "毒", "麻痺", "睡眠", "爆破"];
+								const span = document.createElement("span");
+
+								w.att.forEach((att, index) => {
+									if (w.origin.att[index]) {
+										span.textContent += ` ${attStr[index]}${att}`;
+										if (att !== w.origin.att[index]) span.style.color = "#0c0";
+									}
+								});
+
+								return span;
+							})());
+
+							//会心率
+							div.appendChild((() => {
+								const span = document.createElement("span");
+
+								if (w.aff || w.origin.aff) span.textContent = ` ${w.aff}%`;
+								if (w.aff !== w.origin.aff) span.style.color = "#0c0";
+								if (w.aff > 100) span.style.color = "#c00";
+
+								return span;
+							})());
+
+							return div;
+						})());
+
+						//防御力, スロット
+						div.appendChild((() => {
+							const span = document.createElement("span");
+
+							//防御力
+							if (w.def) span.textContent = `防御力+${w.def} `;
+							//スロット
+							span.textContent += ["ーーー", "◯ーー", "◯◯ー", "◯◯◯"][w.slot];
+
+							return span;
+						})());
+
+						return div;
+					})());
+
+					// ゲージ/リロ反動ブレ/溜め段階
+					if (weapon.selected.type === "ken") {
+						td.appendChild((() => {
+							const gageColor = ["#ff0000", "#ff9400", "#ffff00", "#00d500", "#0000ff", "#ffffff", "#6700ff"];
+							const gageLength = gage => gage.reduce((pre, cur) => pre + cur);
+
+							const div = document.createElement("div");
+
+							const padding = "2px";
+							div.style.height = "1.1em";
+							div.style.margin = "0.1em 0 0 0";
+							div.style.setProperty("padding", padding);
+							div.style.setProperty("text-align", "left");
+							div.style.setProperty("white-space", "nowrap");
+							div.style.setProperty("box-sizing", "border-box");
+							div.style.setProperty("background-color", "var(--border)");
+
+							//ゲージ本体
+							w.gage[skills.kireaji.value].forEach((width, index) => {
+								div.appendChild((() => {
+									const div = document.createElement("div");
+
+									div.style.position = "relative";
+									div.style.setProperty("z-index", "1");
+
+									div.style.display = "inline-block";
+									div.style.width = width / 450 * 100 + "%";
+									div.style.height = "100%";
+									div.style.setProperty("vertical-align", "top");
+									div.style.setProperty("background-color", gageColor[index]);
+
+									return div;
+								})());
+							});
+
+							//延長部背景
+							if (skills.kireaji.value > 0 && gageLength(w.gage[skills.kireaji.value]) !== gageLength(w.gage[0])) {
+								div.appendChild((() => {
+									const div = document.createElement("div");
+
+									div.style.position = "relative";
+
+									div.style.display = "inline-block";
+									div.style.left = `calc(${-25 * skills.kireaji.value / 450 * 100}% + ${padding})`;
+									div.style.width = `calc(${25 * skills.kireaji.value / 450 * 100}% - ${padding})`;
+									div.style.height = "100%";
+									div.style.setProperty("vertical-align", "top");
+									div.style.setProperty("box-shadow", `0 0 0 ${padding} #6be3ff`);
+
+									return div;
+								})());
+							}
+
+							return div;
+						})());
+					}
+					else if (weapon.selected.type === "gun") {
+						td.appendChild((() => {
+							const div = document.createElement("div");
+							div.style.setProperty("text-align", "left");
+							div.innerHTML = `リロ:${w.rel} 反動:${w.rec} ブレ:${w.dev}`;
+							return div;
+						})());
+					}
+					else if (weapon.selected.type === "bow") {
+						td.appendChild((() => {
+							const div = document.createElement("div");
+							div.style.setProperty("text-align", "left");
+							div.innerHTML = w.tame.join("→");
+							return div;
+						})());
+					}
+
+					return td;
+				})());
+
+				//弾・ビン
+				if (weapon.selected.type === "gun") {
+					tr.appendChild((() => {
+						const td = document.createElement("td");
+
+						td.style.width = "1px";
+
+						const divList = [];
+
+						divList.push((() => {
+							const div = document.createElement("div");
+
+							div.style.width = "10em";
+							div.style.display = "grid";
+							div.style.setProperty("font-size", "0.8em");
+							div.style.setProperty("line-height", "1.125");
+							div.style.setProperty("column-gap", "0.2em");
+							div.style.setProperty("justify-items", "center");
+							div.style.setProperty("align-items", "center");
+							div.style.setProperty("grid-template-columns", "repeat(9, 1fr)");
+
+							const tmp = n => {
+								div.appendChild((() => {
+									const div = document.createElement("div");
+
+									div.style.setProperty("white-space", "nowrap");
+									if (Number.isInteger(n) && n <= 0) {
+										n = -n;
+										div.style.color = "var(--border)";
+									}
+
+									div.textContent = n;
+									return div;
+								})());
+							};
+							const charList = ["通", "回", "火", "貫", "毒", "水", "散", "麻", "雷", "徹", "睡", "氷", "拡", "減", "龍"];
+							for (let i = 0; i < 30; i++) {
+								const rowIndex = Math.floor(i / 6);
+
+								if (i % 6 === 0) tmp(charList[3 * rowIndex]);
+								else if (i % 6 === 3) tmp(charList[3 * rowIndex + 1]);
+								else if (i % 6 === 5) tmp(charList[3 * rowIndex + 2]);
+
+								tmp(w.load[i]);
+							}
+
+							return div;
+						})());
+
+						divList.push((() => {
+							const div = document.createElement("div");
+
+							div.style.width = "10em";
+							div.style.setProperty("font-size", "0.8em");
+							div.style.setProperty("line-height", "1.1");
+
+							w.bltIn.forEach(value => {
+								div.appendChild((() => {
+									const div = document.createElement("div");
+
+									div.textContent = value;
+
+									return div;
+								})());
+							});
+
+							return div;
+						})());
+
+						divList.push((() => {
+							const div = document.createElement("div");
+
+							div.style.width = "10em";
+							div.style.setProperty("font-size", "0.8em");
+							div.style.setProperty("line-height", "1.1");
+
+							w.spe.forEach(value => {
+								div.appendChild((() => {
+									const div = document.createElement("div");
+
+									const match = value.match(/(.+) \[([^/]+)\/*.*\] *(.*)/);
+									if (match) {
+										let tmp = `${match[1]}[${match[2]}]`;
+										if (match[3]) tmp += `[${match[3]}]`;
+										div.textContent = tmp;
+									}
+
+									return div;
+								})());
+							});
+
+							return div;
+						})());
+
+						let nowIndex = 0;
+						let old = td.appendChild(divList[0]);
+						const tID = window.setInterval(() => {
+							if (!td.contains(old)) {
+								window.clearInterval(tID);
+								return;
+							}
+
+							if (nowIndex === divList.length - 1) nowIndex = 0;
+							else nowIndex++;
+
+							td.replaceChild(divList[nowIndex], old);
+							old = divList[nowIndex];
+						}, 4000);
+
+						return td;
+					})());
+				}
+				else if (weapon.selected.type === "bow") {
+					tr.appendChild((() => {
+						const td = document.createElement("td");
+
+						td.style.width = "1px";
+
+						td.appendChild((() => {
+							const div = document.createElement("div");
+
+							div.style.display = "grid";
+							div.style.setProperty("font-size", "0.8em");
+							div.style.setProperty("line-height", "1.125");
+							div.style.setProperty("column-gap", "0.4em");
+							div.style.setProperty("justify-items", "start");
+							div.style.setProperty("grid-template-columns", "1fr 1fr");
+
+							const binList = ["強1", "毒", "強2", "麻", "属1", "睡", "属2", "減", "接", "爆"];
+							binList.forEach(bin => {
+								div.appendChild((() => {
+									const div = document.createElement("div");
+
+									div.style.setProperty("white-space", "nowrap");
+									if (!w.load.includes(bin)) div.style.color = "var(--border)";
+
+									div.textContent = bin;
+									return div;
+								})());
+							});
+
+							return div;
+						})());
+						return td;
+					})());
+				}
+
+				table.appendChild(tr);
+			});
+
+			result.appendChild(table);
+		}
+
+		function main() {
+			//データ取得
+			if (!weapon.selected[others.db.propertyName]) {
+				getJSON(others.db.path + weapon.selected.src, json => {
+					weapon.selected[others.db.propertyName] = json;
+					main();
+				});
+				return;
+			}
+
+			let list = JSON.parse(JSON.stringify(weapon.selected[others.db.propertyName]));
+
+			//tmp
+			list.forEach(w => {
+				if (weapon.selected.type !== "ken") {
+					w.shp = {
+						phy: 1.5,
+						att: 1
+					};
+				}
+
+				if (weapon.selected.type === "gun") {
+					w.att = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+				}
+			});
+
+			//filter
+			others.filter.forEach(obj => {
+				if (obj.isValid() && obj.values.some(value => value === 1)) {
+					list = list.filter(w => obj.func(w));
+				}
+			});
+
+			//変更前のデータを保存
+			list.forEach(w => { w.origin = JSON.parse(JSON.stringify(w)); });
+
+			//期待値の計算
+			list.forEach(calcExp);
+
+			//sort
+			list.sort((a, b) => b.exp.sum - a.exp.sum);
+			list.sort((a, b) => (others.sort.reverse ? -1 : 1) * others.sort.key.func(a, b));
+
+			//期待値の変換
+			others.expFormat.func(list);
+
+			//display
+			display(list);
+		}
+
+		window.onload = () => {
+			const settings = document.getElementById("settings");
+
+			weapon.init();
+			//武器セレクター
+			settings.appendChild(weapon.wselector);
+
+			//モーション
+			settings.appendChild((() => {
+				const [menu, title, content] = createMenu("");
+
+				title.appendChild(weapon.text);
+				content.appendChild(weapon.selector);
+
+				return menu;
+			})());
+
+			//ターゲット
+			settings.appendChild((() => {
+				const [menu, title, content] = createMenu("ターゲット：");
+
+				mons.init();
+				title.appendChild(mons.text);
+				content.appendChild(mons.selector);
+
+				return menu;
+			})());
+
+			//スキル
+			const skillObj = new inputButton(skills, skillPresets);
+			settings.appendChild((() => {
+				const [menu, title, content] = createMenu("スキル：");
+
+				title.appendChild(skillObj.text);
+				content.appendChild(skillObj.preset);
+				content.appendChild(skillObj.selector);
+
+				return menu;
+			})());
+
+			//ネコ飯
+			const catSkillObj = new inputButton(catSkills);
+			settings.appendChild((() => {
+				const [menu, title, content] = createMenu("ネコ飯：");
+
+				title.appendChild(catSkillObj.text);
+				content.appendChild(catSkillObj.selector);
+
+				return menu;
+			})());
+
+			//アイテム
+			const itemObj = new inputButton(items);
+			settings.appendChild((() => {
+				const [menu, title, content] = createMenu("アイテム：");
+
+				title.appendChild(itemObj.text);
+				content.appendChild(itemObj.selector);
+
+				return menu;
+			})());
+
+			//その他
+			settings.appendChild((() => {
+				const [menu, title, content] = createMenu("その他：");
+
+				others.init();
+				title.appendChild(others.text);
+				content.appendChild(others.selector);
+
+				return menu;
+			})());
+
+			//共有ボタン
+			settings.appendChild((() => {
+				const div = document.createElement("div");
+
+				div.style.width = "100%";
+				div.style.setProperty("text-align", "center");
+				div.appendChild((() => {
+					const div = document.createElement("div");
+
+					div.classList.add("button");
+					div.textContent = "リンクをコピー";
+					div.onclick = () => {
+						const url = new URL(location.href);
+
+						url.searchParams.set("w", weapon.getParam());
+						url.searchParams.set("m", mons.getParam());
+						url.searchParams.set("s", skillObj.getParam());
+						url.searchParams.set("c", catSkillObj.getParam());
+						url.searchParams.set("i", itemObj.getParam());
+						url.searchParams.set("o", others.getParam());
+
+						copyToCB(url.href);
+					};
+
+					return div;
+				})());
+
+				return div;
+			})());
+
+			if (location.search) {
+				const url = new URL(location.href);
+
+				weapon.setParam(url.searchParams.get("w"));
+				mons.setParam(url.searchParams.get("m"));
+				skillObj.setParam(url.searchParams.get("s"));
+				catSkillObj.setParam(url.searchParams.get("c"));
+				itemObj.setParam(url.searchParams.get("i"));
+				others.setParam(url.searchParams.get("o"));
+
+				_layout.opened = false;
+				document.getElementById("result").style.height = 100 * _layout.vh - bound.clientHeight + "px";
+				document.getElementById("bound").style.top = 100 * _layout.vh - bound.clientHeight + "px";
+
+				main();
+			}
+		};
+	</script>
+</body>
+
+</html>
